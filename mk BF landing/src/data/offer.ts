@@ -36,6 +36,8 @@ export const offer = {
   startsAt: '2026-11-27T00:00:00+02:00',
   /** End of the campaign (Cyber Monday), confirmed by the client on 2026-11-26. */
   endsAt: '2026-11-30T23:59:59+02:00',
+  /** Start of the next Black Friday (the day after US Thanksgiving: Friday 26 November 2027). Drives the countdown on the "campaign is over" page. Update it every year. */
+  nextStartsAt: '2027-11-26T00:00:00+02:00',
   /** Discount on every model in the campaign, confirmed by the client on 2026-11-26. */
   discountPercent: 15,
   /** Last order date that still arrives by Christmas (25 December). The client promises Christmas delivery for orders placed during the campaign, so this is the campaign's last day. null = unknown, shown as a TODO. */

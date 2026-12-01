@@ -126,6 +126,7 @@ mark.todo { background: var(--todo); color: #1a1600; font-size: 0.85rem; font-we
 .countdown-grid { display: flex; gap: 0.6rem; margin-top: 0.7rem; }
 .countdown-grid[hidden] { display: none; }
 .countdown-grid div { flex: 0 1 4.4rem; min-width: 0; padding: 0.7rem 0.6rem; text-align: center; border-radius: var(--radius-s); background: var(--surface); border: 1px solid var(--line); }
+.countdown-grid div:first-child { flex-basis: 5.4rem; } /* three-digit day counts */
 .countdown-grid span { display: block; font: 700 1.7rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .countdown-grid small { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
 
@@ -406,3 +407,6 @@ body:has(.cart-bar:not([hidden])) .site-footer { padding-bottom: 6.5rem; }
 
 @media (min-width: 420px) { .hero-h { font-size: clamp(2.1rem, 4.6vw, 3.7rem); } }
 .eyebrow { flex-wrap: wrap; max-width: 100%; }
+
+/* "Campaign is over" page */
+.closed-logo { display: block; width: 137px; height: auto; margin-bottom: 1.6rem; }

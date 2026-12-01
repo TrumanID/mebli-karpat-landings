@@ -24,13 +24,13 @@ function mailSpy() {
   return { sent, f };
 }
 
-async function post(fields: Record<string, string>, opts: { json?: boolean; f?: typeof fetch; e?: object; ip?: string } = {}) {
+async function post(fields: Record<string, string>, opts: { json?: boolean; f?: typeof fetch; e?: object; ip?: string; at?: number } = {}) {
   const fd = new FormData();
   for (const [k, v] of Object.entries(fields)) fd.append(k, v);
   const headers: Record<string, string> = opts.json ? { accept: 'application/json' } : {};
   if (opts.ip) headers['cf-connecting-ip'] = opts.ip;
   const req = new Request('https://example.com/api/order', { method: 'POST', body: fd, headers });
-  return handleOrder(req, { ...env, ...opts.e }, { fetch: opts.f ?? mailSpy().f, now: () => NOW });
+  return handleOrder(req, { ...env, ...opts.e }, { fetch: opts.f ?? mailSpy().f, now: () => opts.at ?? NOW });
 }
 const noJsCaptcha = { captchaAnswer: String(NOSCRIPT_QUESTION.a + NOSCRIPT_QUESTION.b) };
 
@@ -161,4 +161,21 @@ test('spam: honeypot and instant submits look accepted but send nothing', async 
 test('rate limit: the sixth request from one address in ten minutes is refused', async () => {
   for (let i = 0; i < 5; i++) await post({ ...valid(), ...noJsCaptcha }, { ip: '1.2.3.4' });
   assert.equal((await post({ ...valid(), ...noJsCaptcha }, { ip: '1.2.3.4' })).status, 429);
+});
+
+test('after the campaign ends requests are refused with 410 and nothing is sent', async () => {
+  const spy = mailSpy();
+  const res = await post(valid(noJsCaptcha), { json: true, f: spy.f, at: Date.parse(offer.endsAt) + 1000 });
+  assert.equal(res.status, 410);
+  assert.equal(((await res.json()) as { error: string }).error, 'closed');
+  assert.equal(spy.sent.length, 0);
+  const page = await post(valid(noJsCaptcha), { f: spy.f, at: Date.parse(offer.endsAt) + 1000 });
+  assert.equal(page.status, 410);
+});
+
+test('the last second of the campaign is still accepted', async () => {
+  const spy = mailSpy();
+  const res = await post(valid(noJsCaptcha), { json: true, f: spy.f, at: Date.parse(offer.endsAt) });
+  assert.equal(res.status, 200);
+  assert.equal(spy.sent.length, 1);
 });

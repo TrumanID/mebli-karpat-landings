@@ -147,6 +147,21 @@ test('privacy page and 404 render', async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
+test('campaign-over page: message, countdown to the next Black Friday, passes axe', async ({ page }) => {
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    await page.setViewportSize({ width: w, height: h });
+    const errors = await ready(page, '/closed/');
+    await expect(page.locator('h1')).toContainText('Чорна п’ятниця завершилась');
+    await expect(page.locator('[data-countdown-label]')).toContainText('26 листопада 2027 року');
+    await expect(page.locator('[data-countdown-grid]')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+    expect(Number(await page.locator('[data-unit="d"]').innerText())).toBeGreaterThan(0);
+    await axe(page);
+    expect(errors).toEqual([]);
+    await page.screenshot({ path: `docs/qa/closed-${w}.png`, fullPage: true });
+  }
+});
+
 test('screenshots for review', async ({ page }) => {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     await page.setViewportSize({ width: w, height: h });

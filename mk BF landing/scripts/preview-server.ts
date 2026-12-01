@@ -28,7 +28,7 @@ createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
     const headers = new Headers(req.headers as Record<string, string>);
-    const out = await handleOrder(new Request(url, { method: 'POST', headers, body: Buffer.concat(chunks) }), env, { fetch: stubMail });
+    const out = await handleOrder(new Request(url, { method: 'POST', headers, body: Buffer.concat(chunks) }), env, { fetch: stubMail, closesAt: Infinity });
     res.writeHead(out.status, Object.fromEntries(out.headers));
     return void res.end(Buffer.from(await out.arrayBuffer()));
   }

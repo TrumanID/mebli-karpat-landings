@@ -1,7 +1,7 @@
 /** Server side of the order form. Runs as a Cloudflare Pages Function and inside the local preview server. */
 import { DELIVERY, MESSAGES, fromFormData, orderText, totals, validateOrder, type Order } from './order.ts';
 import { burnCaptcha, createChallenge, verifyCaptcha } from './captcha.ts';
-import { company } from '../data/offer.ts';
+import { company, offer } from '../data/offer.ts';
 
 export interface OrderEnv {
   /** URL of the Google Apps Script web app that e-mails the request to the owner's Gmail. */
@@ -10,7 +10,7 @@ export interface OrderEnv {
   ORDER_WEBHOOK_SECRET?: string;
   CAPTCHA_SECRET?: string;
 }
-export interface Deps { fetch?: typeof fetch; now?: () => number }
+export interface Deps { fetch?: typeof fetch; now?: () => number; /** When the campaign stops taking requests (ms). Default: end of the campaign. */ closesAt?: number }
 
 const MIN_FILL_MS = 3000;
 const LIMIT = 5;
@@ -94,6 +94,11 @@ export async function handleOrder(request: Request, env: OrderEnv, deps: Deps = 
   // Spam: answer as if accepted, so bots learn nothing.
   const startedAt = Number(raw.ts);
   if (raw.website || (startedAt && now - startedAt < MIN_FILL_MS)) return success();
+
+  // After the campaign nobody may order at Black Friday prices, even from a page that was left open.
+  if (now > (deps.closesAt ?? Date.parse(offer.endsAt))) {
+    return failure(410, 'closed', 'Акцію Black Friday завершено', [`Заявки за цінами акції більше не приймаємо. Актуальні ціни підкаже менеджер: ${company.phoneDisplay}.`]);
+  }
 
   const ip = request.headers.get('cf-connecting-ip') ?? '';
   if (ip && isRateLimited(ip, now)) return failure(429, 'rate_limited', 'Забагато заявок. Спробуйте за кілька хвилин.');
