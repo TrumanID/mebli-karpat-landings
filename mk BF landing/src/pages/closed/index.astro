@@ -1,0 +1,70 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { company, offer } from '../../data/offer.ts';
+import { productImage } from '../../lib/images.ts';
+
+/**
+ * Shown instead of the landing once the campaign is over (functions/index.ts serves it at "/").
+ * The canonical address is "/", so the stub never competes with the landing in search.
+ */
+const kyiv = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', ...opts }).format(new Date(offer.nextStartsAt));
+const next = `${kyiv({ day: 'numeric', month: 'long' })} ${kyiv({ year: 'numeric' })} року`;
+const nextShort = kyiv({ day: '2-digit', month: '2-digit' }).replace('/', '.');
+const hero = productImage('fin-1.jpg');
+const heroChair = productImage('bone-1.jpg');
+const heroChair2 = productImage('layt-1.jpg');
+---
+<Base
+  title="Black Friday завершилась: до зустрічі наступного року. Меблі Карпат"
+  description={`Акцію Black Friday завершено. Наступна Чорна п’ятниця: ${next}. Меблі з масиву дуба від виробника.`}
+  path="/"
+  header={false}
+>
+  <section class="hero" aria-labelledby="closed-h">
+    <div class="snow" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <img src="/img/logo.png" alt="Меблі Карпат" width="137" height="79" class="closed-logo" />
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Акцію завершено</p>
+        <h1 id="closed-h" class="hero-h">
+          Чорна п’ятниця завершилась.
+          <span class="hero-accent">До зустрічі наступного року!</span>
+        </h1>
+        <p class="hero-lead">
+          Дякуємо, що були з нами. Усім, хто залишив заявку, менеджер зателефонує найближчим часом.
+          Наступна Чорна п’ятниця: {next}.
+        </p>
+
+        <div class="countdown" data-countdown data-target={offer.nextStartsAt} data-done="Чорна п’ятниця вже почалась. Актуальні пропозиції дивіться на нашому сайті.">
+          <p class="countdown-label" data-countdown-label>До наступної Чорної п’ятниці · {next}</p>
+          <div class="countdown-grid" data-countdown-grid hidden aria-hidden="true">
+            <div><span data-unit="d">0</span><small>днів</small></div>
+            <div><span data-unit="h">0</span><small>год</small></div>
+            <div><span data-unit="m">0</span><small>хв</small></div>
+            <div><span data-unit="s">0</span><small>сек</small></div>
+          </div>
+        </div>
+
+        <div class="hero-cta">
+          <a href={company.site} class="btn btn-primary btn-lg">Каталог на meblikarpat.com.ua</a>
+          <a href={`tel:${company.phone}`} class="btn btn-ghost btn-lg">Зателефонувати: {company.phoneDisplay}</a>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="art-card art-main">
+          <Picture src={hero} alt="" widths={[480, 720, 960]} sizes="(min-width: 1000px) 480px, 80vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+        </div>
+        <div class="art-card art-side">
+          <Picture src={heroChair} alt="" widths={[240, 360]} sizes="200px" formats={['avif', 'webp']} loading="eager" />
+        </div>
+        <div class="art-card art-side-2">
+          <Picture src={heroChair2} alt="" widths={[240, 360]} sizes="180px" formats={['avif', 'webp']} loading="eager" />
+        </div>
+        <div class="date-tag"><small>наступна</small><span>{nextShort}</span></div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -180,13 +180,7 @@ function initCountdown() {
   const grid = $('[data-countdown-grid]', box)!;
   const units = Object.fromEntries($$('[data-unit]', box).map((el) => [el.dataset.unit!, el]));
   const period = box.dataset.period!;
-  const tick = () => {
-    const now = Date.now();
-    const target = now < start ? start : end;
-    if (now >= end) { label.textContent = 'Акцію завершено. Запитайте менеджера про актуальні ціни.'; grid.hidden = true; return false; }
-    label.textContent = now < start ? `До старту Black Friday · ${period}` : `До кінця акції · ${period}`;
-    grid.hidden = false;
-    let s = Math.max(0, Math.floor((target - now) / 1000));
+  const show = (s: number) => {
     const d = Math.floor(s / 86400); s -= d * 86400;
     const h = Math.floor(s / 3600); s -= h * 3600;
     const m = Math.floor(s / 60); s -= m * 60;
@@ -194,6 +188,27 @@ function initCountdown() {
     units.h!.textContent = String(h).padStart(2, '0');
     units.m!.textContent = String(m).padStart(2, '0');
     units.s!.textContent = String(s).padStart(2, '0');
+  };
+  // "Campaign is over" page: one target date, no start/end.
+  if (box.dataset.target) {
+    const target = Date.parse(box.dataset.target);
+    const tickTo = () => {
+      const left = Math.floor((target - Date.now()) / 1000);
+      if (left <= 0) { label.textContent = box.dataset.done!; grid.hidden = true; return false; }
+      grid.hidden = false;
+      show(left);
+      return true;
+    };
+    if (tickTo()) setInterval(tickTo, 1000);
+    return;
+  }
+  const tick = () => {
+    const now = Date.now();
+    const target = now < start ? start : end;
+    if (now >= end) { label.textContent = 'Акцію завершено. Запитайте менеджера про актуальні ціни.'; grid.hidden = true; return false; }
+    label.textContent = now < start ? `До старту Black Friday · ${period}` : `До кінця акції · ${period}`;
+    grid.hidden = false;
+    show(Math.max(0, Math.floor((target - now) / 1000)));
     return true;
   };
   // The ticking numbers are aria-hidden: screen readers get the label with the dates instead of a clock.
